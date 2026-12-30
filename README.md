@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: BSD-2-Clause-Patent -->
 # 小新 Pad Pro GT · macOS 桌面实测与诊断工具
 
-**Lenovo TB710FU / Snapdragon 8 Gen 3 / Adreno 750** · [English](README.en.md) · [实机记录](docs/07-desktop-bringup.md) · [AI 提示词](AI-PROMPT.md) · [隐私与安全](SECURITY.md)
+**Lenovo TB710FU / Snapdragon 8 Gen 3 / Adreno 750** · [English](README.en.md) · [完整刷机流程](docs/02-install-guide.md) · [故障排查](docs/03-troubleshooting.md) · [实机记录](docs/07-desktop-bringup.md) · [AI 提示词](AI-PROMPT.md) · [隐私与安全](SECURITY.md)
 
 在一台 **12 GB + 256 GB、六核 x300** 的小新 Pad Pro GT 上，机主已经进入原生 macOS 27.3（26C5035r）桌面并做了简单操作。这套工具记录了从「内核能启动，屏幕却没有桌面」到确认图形输出的过程。
 
@@ -48,10 +48,11 @@ python3 scripts/adt_timebase.py local/kernel.macho.adt
 
 | 目标 | 入口 |
 | --- | --- |
+| 从原厂 Android 到 macOS 桌面的完整流程 | [完整刷机流程](docs/02-install-guide.md) · [常见故障排查](docs/03-troubleshooting.md) · [实机复盘](docs/07-desktop-bringup.md) |
 | 查看硬件与板级配置 | [硬件说明](docs/01-hardware.md) · [配置](boards/tb710fu/board.toml) · [上游版本](pins/upstream.lock.toml) |
-| 了解离线准备与首启排障 | [安全操作边界](docs/AGENT-INSTALL.md) · [AI 专用提示词](AI-PROMPT.md) |
-| 生成 SKU 配置、检查页大小与内存布局 | [sku_profile.py](scripts/sku_profile.py) · [package_payload.py](scripts/package_payload.py) |
-| 备份清单、文件完整性和分区名检查 | [backup_partitions.py](scripts/backup_partitions.py) · [device_guard.py](scripts/device_guard.py) |
+| 了解离线准备与 AI 辅助诊断 | [AI 诊断流程](docs/AGENT-INSTALL.md) · [AI 专用提示词](AI-PROMPT.md) |
+| 只读备份、GPT 与容量门禁检查 | [backup_android.py](scripts/backup_android.py) · [backup_partitions.py](scripts/backup_partitions.py) · [install_check.py](scripts/install_check.py) · [device_guard.py](scripts/device_guard.py) |
+| 生成 SKU 配置、校验 19.2 MHz ADT 与页大小 | [sku_profile.py](scripts/sku_profile.py) · [adt_timebase.py](scripts/adt_timebase.py) · [package_payload.py](scripts/package_payload.py) |
 | 检查显示和 GPU 指标 | [只读 CDC 查询](scripts/usb_console.py) · [最小化报告](scripts/collect_logs.py) · [平板端本地体检](userland/tb710fu-doctor.sh) |
 | 参与开发 | [贡献规范](CONTRIBUTING.md) · [安全报告](SECURITY.md) · [版本记录](CHANGELOG.md) |
 

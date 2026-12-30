@@ -8,7 +8,7 @@
 
 目标：让这台 Lenovo TB710FU 显示可交互的 macOS 桌面。先诊断最早失败的一层，不顺带改其他外设。公开版不提供设备写入或控制功能，只做离线分析和经我确认目标设备后的只读检查。本消息不授权刷写、擦除、重启、切槽、重置 Data、上传或命令监听后自动执行写入。
 
-先阅读 AGENTS.md、docs/AGENT-INSTALL.md、docs/07-desktop-bringup.md。告诉我缺少哪些决定下一步的事实。确认实际设备和任务是新装、增量还是排障。只能看到仓库而无法访问设备时，直接说明，不得虚构命令执行和硬件结果。
+先阅读 AGENTS.md、docs/AGENT-INSTALL.md、docs/02-install-guide.md、docs/03-troubleshooting.md、docs/07-desktop-bringup.md。告诉我缺少哪些决定下一步的事实。确认实际设备和任务是首次全新安装、增量更新还是排障。只能看到仓库而无法访问设备时，直接说明，不得虚构命令执行和硬件结果。
 
 1. 真机诊断前先执行 python3 scripts/check_prereqs.py，再执行 python3 scripts/device_guard.py probe。区分 Android、Fastboot、EDL、UEFI CDC 和 XNU CDC。probe 没找到前三种不等于断线；核对实际 USB 身份和端口再读，不猜 COM 号。设备不唯一或身份不符时停止。
 2. 用本机 /sys/firmware/fdt 的副本核实 CPU MPIDR。不能从 12 GB 推断 x300 或 x500_disabled。桌面案例在 A、Android 在 B，其他机器可能相反。拒绝复制案例的槽位、分区偏移、密钥、设备标识或固定镜像哈希。没有目标证据时只做离线检查。

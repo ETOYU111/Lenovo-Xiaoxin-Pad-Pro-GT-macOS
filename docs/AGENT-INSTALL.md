@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: BSD-2-Clause-Patent -->
 # AI 助手：公开版诊断流程
 
-先读 [AGENTS.md](../AGENTS.md)、[隐私边界](../SECURITY.md) 和[实机记录](07-desktop-bringup.md)。本版止于离线检查和指定设备的只读诊断，不包含完整安装、签名、设备写入或回滚执行器。
+先读 [AGENTS.md](../AGENTS.md)、[隐私边界](../SECURITY.md)、[完整刷机流程](02-install-guide.md)、[故障排查手册](03-troubleshooting.md) 和[实机记录](07-desktop-bringup.md)。本版止于离线检查和指定设备的只读诊断与只读备份，不包含签名、设备写入或自动回滚执行器。
 
 ## 1. 明确目标
 
@@ -23,6 +23,10 @@ python3 scripts/sku_profile.py inspect-fdt local/live.dtb
 python3 scripts/sku_profile.py generate --ram-gib 12 --storage-gib 256 --live-fdt local/live.dtb --out out/verified-sku
 python3 scripts/adt_timebase.py local/kernel.macho.adt
 python3 scripts/backup_partitions.py plan
+# 若已有已授权 Root 的 Android ADB 会话，可只读导出启动分区与 GPT 快照：
+python3 scripts/backup_android.py --name baseline_stock --read-only
+# 核验备份完整性、主备 GPT CRC 与首次安装/增量更新的存储空间条件：
+python3 scripts/install_check.py local/backups/baseline_stock --mode fresh --ram-gib 12 --storage-gib 256 --data-gib 128
 ```
 
 `setup_build.py` 默认仅预览上游源码版本；不要在公开 CI 生成带有身份、固件或系统文件的载荷。`backup_partitions.py plan` 只列出最低文件集合，不连接硬件；`seal local/backups/<目录>` 仅为已有文件计算摘要，**不是执行备份**。计入清单的分区不一定足够恢复整个设备。核查主备 GPT、目标范围、其他引导依赖和恢复工具是单独的步骤。
