@@ -1,0 +1,338 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+# Single-source-of-truth hardware and board specification for Lenovo Xiaoxin Pad Pro GT (TB710FU).
+# Every physical address, GPIO, bus, IRQ, and memory range is cross-checked against:
+#   - SpendyYT/tb710fu-linux@4d04410798b538fbe4b50664e3a66d9500a2ed31 (sm8650-lenovo-tb710fu.dts / sm8650.dtsi)
+#   - limingerf/UniXNU-tb710fu@bf0838d06cd6aa7c33d939f428a0bd99aa9b775c (hardware-verified TB710FU macOS 27.3)
+#   - limingerf/unixnu-tb710uefi (8 GiB & 12 GiB UEFI memory maps)
+
+schema_version = 2
+
+[project]
+name = "xiaoxin-pad-pro-gt-macos"
+product_en = "Lenovo Xiaoxin Pad Pro GT"
+product_zh = "联想小新 Pad Pro GT"
+model = "TB710FU"
+codename = "topaz"
+soc = "SM8650Q-AB"
+soc_codename = "pineapple"
+os_profile = "macos-27.3-26C5035r"
+macos_version = "27.3"
+macos_build = "26C5035r"
+
+[cpu]
+# SM8650Q-AB is a 6-core binned Snapdragon 8 Gen 3 (1x Cortex-X4 + 3x Cortex-A720 + 2x Cortex-A520).
+# Different retail TB710FU units disable different physical MPIDRs! Always verify against live /sys/firmware/fdt.
+physical_cores = 6
+# Physical counter for ADT /cpus/cpu*/timebase-frequency. The XNU target stays 24 MHz.
+timebase_hz = 19200000
+gicd_base = 0x17100000
+gicd_size = 0x00010000
+gicr_base = 0x17180000
+gicr_size = 0x00200000
+gicr_stride = 0x00040000
+its_base = 0x17140000
+its_size = 0x00040000
+psci_method = "smc"
+x4_max_mhz = 3302
+
+# Observed 6-core MPIDR layouts across real TB710FU hardware units:
+[cpu.layouts.x300]
+description = "Observed on 8 GiB and 12 GiB units (disabled 0x100, 0x200)"
+disabled_mpidrs = [0x100, 0x200]
+enabled_mpidrs = [0x000, 0x300, 0x400, 0x500, 0x600, 0x700]
+
+[cpu.layouts.x200]
+description = "Alternate 8 GiB layout (disabled 0x100, 0x300)"
+disabled_mpidrs = [0x100, 0x300]
+enabled_mpidrs = [0x000, 0x200, 0x400, 0x500, 0x600, 0x700]
+
+[cpu.layouts.x500_disabled]
+description = "Verified 12 GiB unit layout (disabled 0x100, 0x500)"
+disabled_mpidrs = [0x100, 0x500]
+enabled_mpidrs = [0x000, 0x200, 0x300, 0x400, 0x600, 0x700]
+
+[adt]
+chip_id = "0x6050"
+model = "Mac17,11"
+product_soc_name = "Qualcomm Snapdragon 8 Gen 3"
+artwork_display_gamut = "sRGB"
+ideal_screen_colorspace = "sRGB"
+partially_occluded_display = 0
+# Valid empty v2 SCfg header preventing 5-second MobileGestalt AppleDiagnosticDataAccessReadOnly stall.
+syscfg_v2_data = "676643531800000018000000000002000000000000000000"
+# Generate all per-device and per-volume identifiers privately at build time.
+# Low-bank / high-bank reserved holes that must NEVER be adopted via darwinboot-memory-outside.
+outside_reserved = ["0xa6100000:0xf00000", "0xd0000000:0x10000", "0x880000000:0x200000"]
+
+[boot]
+uefi_fd_base = 0xA7100000
+uefi_fd_size = 0x00300000
+boot_header_version = 4
+payload_fat_size_mib = 86
+boot_args_limit_bytes = 1020
+# 16 KiB XNU requires DarwinBoot >= 65b337aa (32 MiB alignment). Legacy 2 MiB DarwinBoot only boots 4 KiB XNU.
+default_kernel_page_bytes = 16384
+required_darwinboot_alignment_16k = 33554432
+required_darwinboot_alignment_4k = 2097152
+
+[boot.canonical_args]
+# Single-source-of-truth canonical desktop boot-args for 8 GiB baseline (< 1020 B).
+# 12 GiB SKU appends `outside-bs=0 outside-splash-tail=0` via sku_profile.py.
+# `text-fixup0=` is FORBIDDEN (triggers 16 KiB APFS decmpfs EAUTH error 94 on 4 KiB XNU).
+# `data-reset=1` is NEVER included in shipping boot-args.
+args = [
+  "kt_fixed_zones=120",
+  "-no_slto_panic",
+  "use_contiguous_hint=0",
+  "native-source-storage=1",
+  "native-ufs-root=1",
+  "tb710fu-cdc=1",
+  "kc-segment-release=1",
+  "tb710fu-root-partition=unixnu",
+  "smp=1",
+  "armcpu-edge=1",
+  "armcpu-spi-ipi=1",
+  "armcpu-self-ipi=1",
+  "data-persist=2",
+  "apfs-boot-shim=1",
+  "disable-watchdogd=1",
+  "-wdt_no_pmu",
+  "aks=1",
+  "aks-sls=3",
+  "acm_fastsim=1",
+  "vmm-hide=adid,fairplayd,fairplaydeviceidentityd,akd",
+  "no-lc=1",
+  "timebase-hz=24000000",
+  "timebase-user=1",
+  "kern.maxvnodes=98304",
+  "sched_preemption_disable_debug_mode=0",
+  "interrupt-masked-debug-mode=0",
+  "tb710fu-gop=1",
+  "tb710fu-gop-settle=2000",
+  "offline-legacy-gop=1",
+  "offline-legacy-validate=1",
+  "offline-legacy-transfer=1",
+  "offline-legacy-pm=1",
+  "offline-legacy-phase=4",
+  "offline-legacy-register=1",
+  "offline-legacy-cpu-present=1",
+  "vsync=120",
+  "vsync-fixed=1",
+  "fb-half=2",
+  "fb-gamma=2",
+  "gpu-power=9",
+  "gpu-metal=1",
+  "gpu-addon=1",
+  "gpu-bundle-system=1",
+  "gpu-stock-dvfs=1",
+  "adsp=2",
+  "audio=4",
+  "battery=1",
+  "tb710fu-cpufreq=4",
+  "tb710fu-touch=3",
+  "tb710fu-keys=1",
+  "tb710fu-backlight=2",
+  "tum=g",
+  "-noprogress",
+  "dpu-scanout=2",
+  "wifi=5",
+  "bt=4",
+]
+
+[gpu]
+model = "Adreno 750v2"
+gen = "Gen7.9.1"
+chip_id = 0x43051401
+kgsl_base = 0x03D00000
+kgsl_size = 0x00040000
+gmu_base = 0x03D68000
+gmu_size = 0x00037000
+gmu_pdc_base = 0x0B280000
+gmu_ao_base = 0x03D40000
+smmu_base = 0x03DA0000
+smmu_size = 0x00040000
+gmem_bytes = 0x00300000
+gmem_usable_bytes = 0x002AC000
+max_verified_mhz = 903
+metal_backend = "NativeMetal V2 (zero-Vulkan, zero-Turnip)"
+
+[display]
+panel_compatible = "lenovo,nt36532-wqhd"
+diagonal_inch = 11.1
+width = 3200
+height = 2000
+aspect_ratio = "16:10"
+refresh_rates_hz = [60, 120, 144]
+default_refresh_hz = 120
+dual_dsi_dsc = true
+dpu_pipes = 4
+reset_gpio = 133
+splash_base = 0xD5100000
+splash_size = 0x02B00000
+avdd_i2c_bus = "i2c6"
+avdd_i2c_addr = 0x3E
+avdd_chip = "AW37504"
+backlight_chip = "SY7758 (dual master/slave)"
+backlight_master_bus = "i2c6"
+backlight_master_mmio = 0x00A98000
+backlight_slave_bus = "i2c2"
+backlight_i2c_addr = 0x2E
+backlight_max_level = 4080
+hidpi_vendor_id = 0x0610
+hidpi_product_id = 0x710F
+hidpi_logical_sizes = [[1920, 1200], [1600, 1000], [1440, 900], [1280, 800], [1024, 640]]
+
+[storage]
+ufs_host_base = 0x01D84000
+ufs_host_size = 0x00003000
+ufs_phy_base = 0x01D80000
+ufs_phy_size = 0x00002000
+ufs_smmu_sid = 0x60
+ufs_irq_spi = 265
+ufs_reset_gpio = 210
+sector_bytes = 4096
+root_partition_name = "unixnu"
+# Measured on 256 GB TB710FU LUN0 (/dev/block/sda, 4096-byte sectors)
+userdata_256g_first_lba = 5105064
+userdata_256g_last_lba = 61390842
+
+[usb]
+dwc3_base = 0x0A600000
+dwc3_smmu_sid = 0x40
+dr_mode = "otg"
+usb3_default_mode = 8
+cdc_console_dtr_rts_required = true
+
+[touch]
+controller = "Novatek NT36532"
+compatible = "novatek,NVT-ts-spi"
+spi_mmio = 0x00A90000
+spi_size = 0x00004000
+wrapper_mmio = 0x00AC0000
+spi_irq_spi = 357
+spi_pins = [48, 49, 50, 51]
+irq_gpio = 162
+spi_max_hz = 9600000
+
+[pogo_keyboard]
+protocol = "Lenovo 3-pin owb_ppp (half-duplex GENI UART)"
+uart_se = "QUP1_SE7"
+uart_mmio = 0x00A9C000
+baud = 921600
+plug_detect_gpio = 81
+tx_enable_gpio = 100
+wake_gpio = 137
+hall_folio_gpio = 66
+rpmh_rails = ["ldob1", "ldob8"]
+
+[keys]
+spmi_core = 0x0C400000
+spmi_observer = 0x0C440000
+spmi_config = 0x0C42D000
+pon_sid = 0
+pon_pid = 0x13
+power_key_bit = 7
+volume_down_resin_bit = 6
+volume_up_pm8550_sid = 1
+volume_up_pm8550_gpio = 6
+
+[wifi]
+chip = "Qualcomm WCN7850"
+pci_vendor_id = 0x17CB
+pci_device_id = 0x1107
+pcie0_parf = 0x01C00000
+pcie0_phy = 0x01C06000
+pcie0_dbi = 0x60000000
+pcie0_mmio = 0x60300000
+pcie_sid_bus0 = 0x1400
+pcie_sid_bus1 = 0x1401
+perst_gpio = 94
+clkreq_gpio = 95
+wake_gpio = 96
+wlan_en_gpio = 16
+bt_en_gpio = 17
+sw_ctrl_gpio = 18
+# CRITICAL: Tb710fuBluetoothPower must never pull WLAN_EN (GPIO 16) low while Wi-Fi PCIe is active.
+coexistence_guard_gpio = 16
+
+[bluetooth]
+chip = "Qualcomm WCN7850 Hamilton"
+uart_se = "QUP2_SE6 (uart14)"
+uart_mmio = 0x00898000
+wrapper_mmio = 0x008C0000
+irq_spi = 461
+cts_gpio = 24
+rts_gpio = 25
+tx_gpio = 26
+rx_gpio = 27
+bt_en_gpio = 17
+sw_ctrl_gpio = 18
+max_baud = 3200000
+default_baud = 3000000
+
+[audio]
+amp_chip = "4x Awinic AW88461"
+amp_i2c_bus = "i2c_hub_4"
+amp_i2c_mmio = 0x00990000
+amp_i2c_addrs = [0x34, 0x35, 0x36, 0x37]
+amp_reset_gpios = [9, 8, 2, 60]
+tdm_pins = [121, 122, 123, 124]
+tdm_slots = 4
+tdm_slot_width = 32
+sample_rate_hz = 48000
+codec_chip = "Qualcomm WCD9395"
+codec_reset_gpio = 107
+capture_mics = ["AMIC1->ADC1->DEC0", "AMIC3->ADC2->DEC1"]
+
+[video]
+vpu = "SM8650 Iris33"
+firmware = "vpu33_4v.mbn"
+codecs_decode = ["H.264", "HEVC Main/Main10", "HEIC"]
+codecs_encode = ["H.264", "HEVC"]
+
+[camera]
+front_sensor = "GC13A2"
+front_chip_id = 0x13A2
+front_i2c_addr = 0x39
+rear_sensor = "OV13B10"
+rear_chip_id = 0x560D42
+rear_i2c_addr = 0x36
+rear_af_actuator = "GT9772B (0x0c)"
+rear_macro_sensor = "GC02M1 (0x02e0, 0x37)"
+
+[sensors]
+hub = "ADSP SSC"
+als_accel_ic = "STK6B9X"
+mount_matrix = [[0, 1, 0], [-1, 0, 0], [0, 0, 1]]
+
+[adsp_power]
+smem_base = 0x81D00000
+smem_size = 0x00200000
+cmd_db_base = 0x81C60000
+cmd_db_size = 0x00020000
+ipcc_base = 0x00406000
+aoss_qmp_base = 0x0C300000
+apps_rsc_base = 0x17A20000
+adspslpi_base = 0x9DF00000
+adspslpi_size = 0x04080000
+adsp_dtb_base = 0x9DE80000
+adsp_dtb_size = 0x00080000
+glink_channel = "PMIC_RTR_ADSP_APPS"
+battery_capacity_mah = 8860
+fast_charge_watts = 68
+
+[safety]
+# Partitions that MUST NEVER be touched by automated flash/erase commands without explicit manual recovery workflow.
+forbidden_partitions = [
+  "xbl_a", "xbl_b", "xbl_config_a", "xbl_config_b",
+  "abl_a", "abl_b", "tz_a", "tz_b", "hyp_a", "hyp_b",
+  "devcfg_a", "devcfg_b", "keymaster_a", "keymaster_b",
+  "persist", "modemst1", "modemst2", "fsg", "fsc", "ssd", "frp",
+]
+# Partitions that must ALWAYS be backed up with SHA-256 verification before any boot/dual-boot modification.
+backup_required_partitions = [
+  "boot_a", "boot_b",
+  "vendor_boot_a", "vendor_boot_b",
+  "vbmeta_a", "vbmeta_b",
+  "dtbo_a", "dtbo_b",
+]

@@ -1,0 +1,222 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+# Vendor firmware manifest for Lenovo Xiaoxin Pad Pro GT (TB710FU / SM8650Q-AB).
+# Proprietary firmware blobs are NEVER committed to Git or distributed in Releases.
+# Users extract these files locally from their own TB710FU device via scripts/extract_vendor_fw.py.
+
+schema_version = 1
+
+[[firmware]]
+id = "gpu_gmu"
+name = "gmu_gen70900.bin"
+subsystem = "gpu"
+required = true
+device_sources = [
+  "/vendor/firmware_mnt/image/gmu_gen70900.bin",
+  "/vendor/firmware/gmu_gen70900.bin",
+  "/lib/firmware/qcom/gmu_gen70900.bin",
+]
+target_rel = "gpu/gmu_gen70900.bin"
+min_bytes = 32768
+max_bytes = 524288
+stock_size_hint = 78588
+magic_hex = "7f454c46"
+notes = "Adreno 750v2 (gen70900) GMU firmware"
+
+[[firmware]]
+id = "gpu_sqe"
+name = "gen70900_sqe.fw"
+subsystem = "gpu"
+required = true
+device_sources = [
+  "/vendor/firmware_mnt/image/gen70900_sqe.fw",
+  "/vendor/firmware/gen70900_sqe.fw",
+  "/lib/firmware/qcom/gen70900_sqe.fw",
+]
+target_rel = "gpu/gen70900_sqe.fw"
+min_bytes = 32768
+max_bytes = 262144
+stock_size_hint = 85364
+notes = "Adreno 750v2 SQE microcode"
+
+[[firmware]]
+id = "gpu_zap"
+name = "gen70900_zap.mbn"
+subsystem = "gpu"
+required = true
+device_sources = [
+  "/vendor/firmware_mnt/image/a750_zap.mbn",
+  "/vendor/firmware/gen70900_zap.mbn",
+  "/vendor/firmware_mnt/image/gen70900_zap.mbn",
+  "/lib/firmware/qcom/sm8650/xiaoxin/gt/gen70900_zap.mbn",
+]
+target_rel = "gpu/gen70900_zap.mbn"
+min_bytes = 4096
+max_bytes = 131072
+stock_size_hint = 12088
+magic_hex = "7f454c46"
+notes = "Adreno 750v2 ZAP shader secure-exit firmware"
+
+[[firmware]]
+id = "adsp_main"
+name = "adsp.mbn"
+subsystem = "adsp"
+required = true
+device_sources = [
+  "/vendor/firmware_mnt/image/adsp.mbn",
+  "/vendor/firmware/adsp.mbn",
+  "/lib/firmware/qcom/sm8650/xiaoxin/gt/adsp.mbn",
+]
+target_rel = "adsp/adsp.mbn"
+min_bytes = 1048576
+max_bytes = 100663296
+magic_hex = "7f454c46"
+notes = "SM8650 ADSP firmware (required for battery GLINK, AudioReach speakers/mics, and STK6B9X sensors)"
+
+[[firmware]]
+id = "adsp_dtb"
+name = "adsp_dtb.mbn"
+subsystem = "adsp"
+required = true
+device_sources = [
+  "/vendor/firmware_mnt/image/adsp_dtb.mbn",
+  "/vendor/firmware/adsp_dtb.mbn",
+  "/lib/firmware/qcom/sm8650/xiaoxin/gt/adsp_dtb.mbn",
+]
+target_rel = "adsp/adsp_dtb.mbn"
+min_bytes = 4096
+max_bytes = 1048576
+magic_hex = "7f454c46"
+notes = "SM8650 ADSP device tree blob (PAS 0x24)"
+
+[[firmware]]
+id = "iris_vpu"
+name = "vpu33_4v.mbn"
+subsystem = "video"
+required = false
+device_sources = [
+  "/vendor/firmware/vpu33_4v.mbn",
+  "/vendor/firmware_mnt/image/vpu33_4v.mbn",
+  "/lib/firmware/qcom/vpu/vpu33_4v.mbn",
+]
+target_rel = "video/vpu33_4v.mbn"
+macos_runtime_path = "/private/var/firmware/qcom/sm8650/xiaoxin/gt/vpu33_4v.mbn"
+min_bytes = 131072
+max_bytes = 16777216
+magic_hex = "7f454c46"
+notes = "SM8650 Iris33 VPU firmware for hardware H.264/HEVC/HEIC decode & encode"
+
+[[firmware]]
+id = "wifi_amss"
+name = "amss.bin"
+subsystem = "wifi"
+required = true
+device_sources = [
+  "/vendor/firmware_mnt/image/amss20.bin",
+  "/vendor/firmware/ath12k/WCN7850/hw2.0/amss.bin",
+  "/lib/firmware/ath12k/WCN7850/hw2.0/amss.bin",
+]
+target_rel = "wifi/amss.bin"
+macos_runtime_path = "/private/var/firmware/ath12k/WCN7850/hw2.0/amss.bin"
+min_bytes = 3145728
+max_bytes = 16777216
+stock_size_hint = 6090816
+magic_hex = "7f454c46"
+notes = "WCN7850 hw2.0 Wi-Fi 7 AMSS firmware"
+
+[[firmware]]
+id = "wifi_m3"
+name = "m3.bin"
+subsystem = "wifi"
+required = true
+device_sources = [
+  "/vendor/firmware_mnt/image/m3_20.bin",
+  "/vendor/firmware/ath12k/WCN7850/hw2.0/m3.bin",
+  "/lib/firmware/ath12k/WCN7850/hw2.0/m3.bin",
+]
+target_rel = "wifi/m3.bin"
+macos_runtime_path = "/private/var/firmware/ath12k/WCN7850/hw2.0/m3.bin"
+min_bytes = 153600
+max_bytes = 4194304
+stock_size_hint = 299660
+magic_hex = "7f454c46"
+notes = "WCN7850 hw2.0 M3 secondary boot loader"
+
+[[firmware]]
+id = "wifi_board"
+name = "board-2.bin"
+subsystem = "wifi"
+required = true
+device_sources = [
+  "/vendor/firmware/ath12k/WCN7850/hw2.0/board-2.bin",
+  "/lib/firmware/ath12k/WCN7850/hw2.0/board-2.bin",
+]
+target_rel = "wifi/board-2.bin"
+macos_runtime_path = "/private/var/firmware/ath12k/WCN7850/hw2.0/board-2.bin"
+min_bytes = 65536
+max_bytes = 8388608
+stock_size_hint = 2253964
+magic_ascii = "QCA-ATH12K-BOARD"
+notes = "WCN7850 board calibration container"
+
+[[firmware]]
+id = "bt_patch"
+name = "hmtbtfw20.tlv"
+subsystem = "bluetooth"
+required = false
+device_sources = [
+  "/vendor/bt_firmware/image/hmtbtfw20.tlv",
+  "/vendor/firmware/qca/hmtbtfw20.tlv",
+  "/lib/firmware/qca/hmtbtfw20.tlv",
+]
+target_rel = "bluetooth/hmtbtfw20.tlv"
+min_bytes = 65536
+max_bytes = 1048576
+stock_size_hint = 274128
+notes = "WCN7850 Hamilton Bluetooth TLV type-1 rampatch"
+
+[[firmware]]
+id = "bt_nvm"
+name = "hmtnv20.bin"
+subsystem = "bluetooth"
+required = false
+device_sources = [
+  "/vendor/bt_firmware/image/hmtnv20.bin",
+  "/vendor/firmware/qca/hmtnv20.bin",
+  "/lib/firmware/qca/hmtnv20.bin",
+]
+target_rel = "bluetooth/hmtnv20.bin"
+min_bytes = 1024
+max_bytes = 65536
+stock_size_hint = 9592
+notes = "WCN7850 Hamilton Bluetooth TLV type-2 NVM config"
+
+[[firmware]]
+id = "audio_acf"
+name = "aw88461_tb710fu.bin"
+subsystem = "audio"
+required = false
+device_sources = [
+  "/vendor/firmware/aw882xx_acf.bin",
+  "/vendor/firmware/awinic/aw88461_tb710fu.bin",
+  "/lib/firmware/awinic/aw88461_tb710fu.bin",
+]
+target_rel = "audio/aw88461_tb710fu.bin"
+min_bytes = 1024
+max_bytes = 65536
+stock_size_hint = 3504
+magic_hex = "08f9150a"
+notes = "Awinic AW88461 four-speaker calibration ACF profile (magic 0x0A15F908 LE, project P805)"
+
+[[firmware]]
+id = "touch_fw"
+name = "novatek_nt36532_fw.bin"
+subsystem = "touch"
+required = false
+device_sources = [
+  "/vendor/firmware/novatek_nt36532_fw.bin",
+  "/lib/firmware/novatek/novatek_nt36532_fw.bin",
+]
+target_rel = "touch/novatek_nt36532_fw.bin"
+min_bytes = 32768
+max_bytes = 524288
+notes = "Novatek NT36532 SPI touchscreen firmware"

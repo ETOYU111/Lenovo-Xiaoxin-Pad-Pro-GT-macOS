@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+# SKU profile: Lenovo Xiaoxin Pad Pro GT (TB710FU) — 12 GiB LPDDR5X + 256 GiB UFS 4.0
+
+[sku]
+id = "12gb-256gb"
+ram_gib = 12
+storage_gib = 256
+default_cpu_layout = "x500_disabled"
+uefi_ram_gib = 12
+expected_usable_ram_gib = 10.76
+hardware_verified = true
+
+[memory]
+dram_base = 0x80000000
+dram_size = 0xA6F600000
+owned_memory_size = 0x26F600000
+owned_memory_excluded_ranges = 64
+owned_memory_outside_ranges = 64
+# MANDATORY on 12 GiB: without these two DarwinBoot args, BootServices and splash-tail
+# pages are adopted via `outside` and cause applekeystored/dyld heap corruption on login.
+extra_boot_args = ["outside-bs=0", "outside-splash-tail=0"]
+notes = "12 GiB model verified at 10.76 GiB usable RAM (hw.memsize=11556339712 B, 76736 outside pages adopted, 0 refused). Requires TB710FU_RAM_GIB=12 UEFI build."
+
+[storage]
+recommended_unixnu_gib = 120
+recommended_data_seed_gib = 96
+min_unixnu_gib = 64
+min_android_userdata_gib = 48
+notes = "256 GB UFS LUN0 userdata pool is ~214.71 GiB; adjust --data-gib up to 180 GiB for macOS-focused layouts."

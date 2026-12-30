@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+# Pinned upstream repositories and exact revisions for Lenovo Xiaoxin Pad Pro GT (TB710FU / SM8650Q-AB).
+# Every external build dependency is locked by exact commit SHA; never track floating branches in release builds.
+
+schema_version = 1
+
+[target]
+device_name = "Lenovo Xiaoxin Pad Pro GT"
+device_name_zh = "联想小新 Pad Pro GT"
+model_code = "TB710FU"
+codename = "topaz"
+soc = "SM8650Q-AB"
+soc_family = "sm8650"
+soc_codename = "pineapple"
+os_profile = "macos-27.3-26C5035r"
+macos_version = "27.3"
+macos_build = "26C5035r"
+xnu_source_version = "12377.121.6"
+apple_kernelcache_version = "13432.60.57"
+apple_kernelcache_sha256 = "d1003b5143ffd88439b4d45b6017f587171cfe6855660bed05370a2ea5db9fe9"
+
+[repos.unixnu]
+url = "https://github.com/UniXNU/UniXNU.git"
+commit = "0c1bac3d51a3009dca1708b15a5198f4b43d057a"
+license = "BSD-2-Clause-Patent"
+role = "Official UniXNU build driver, ARM64 support, component catalog, and macos-27.3-26C5035r OS profile"
+
+[repos.xnu]
+url = "https://github.com/apple-oss-distributions/xnu.git"
+commit = "ac9718fb1af618d5ce8678d0dc6e8a58f252216f"
+license = "APSL-2.0"
+role = "Apple XNU 12377.121.6 kernel source pinned by macos-27.3-26C5035r profile"
+
+[repos.tb710fu_board]
+url = "https://github.com/limingerf/UniXNU-tb710fu.git"
+commit = "bf0838d06cd6aa7c33d939f428a0bd99aa9b775c"
+license = "BSD-2-Clause-Patent"
+role = "Hardware-verified TB710FU UniXNU Format-2 kernel archives, XNU/UFS/NativeMetal patches, and HAL sources"
+
+[repos.tb710fu_uefi_ab]
+url = "https://github.com/limingerf/unixnu-tb710uefi.git"
+branch = "legacy/ab-slot-main"
+commit = "4c8a60ca049dd90ef1b47a78b560ef977011fc70"
+license = "BSD-2-Clause-Patent"
+role = "TB710FU UEFI firmware for A/B dual-slot boot (boot_b UEFI + boot_a Android, 8 GiB & 12 GiB 48-row tables)"
+
+[repos.tb710fu_uefi_single_slot]
+url = "https://github.com/limingerf/unixnu-tb710uefi.git"
+branch = "main"
+commit = "76d7a530c90ce948c91e8deb050ccaf1cfb53942"
+license = "BSD-2-Clause-Patent"
+role = "TB710FU single-slot boot_a + ESP full-kernel boot UEFI firmware (with AVB testkey chain for locked-BL Slot-A units)"
+
+[repos.xnu_prelink]
+url = "https://github.com/UniXNU/XnuPrelink.git"
+commit = "c9082c97af3e5445dbce5e1739d24dfa225c0042"
+license = "BSD-2-Clause-Patent"
+role = "XNU fileset prelinker with __NATIVE_RODATA support and macOS symbol matching"
+
+[repos.darwin_boot]
+url = "https://github.com/UniXNU/DarwinBoot.git"
+commit = "65b337aa6589121f6cea8305eef38aaa5d839146"
+legacy_commit = "5243c68ec332a227fe3680cd5da6d5a0e127035c"
+license = "BSD-2-Clause-Patent"
+role = "UEFI DarwinBoot loader (32 MiB alignment required for 16 KiB XNU; legacy 5243c68e is 2 MiB for 4 KiB XNU)"
+
+[repos.uefi_sheng]
+url = "https://github.com/UniXNU/uefi-sheng.git"
+commit = "66421cb7bb5694843aec8de1ca3d1de4c20cca38"
+license = "BSD-2-Clause-Patent"
+role = "Mu-Silicium EDK2 base tree required to compile unixnu-tb710uefi SILICIUM_UEFI.fd"
+
+[repos.adreno740]
+url = "https://github.com/UniXNU/Adreno740.git"
+commit = "0bd6c5e4528833401bd635224862c3f111587866"
+license = "BSD-2-Clause-Patent"
+role = "Native XNU Adreno 740/750 kernel GPU interface (hybrid 16 KiB CPU / 4 KiB GPU SMMU)"
+
+[repos.native_metal]
+url = "https://github.com/UniXNU/NativeMetal.git"
+commit = "7b8620cbd28a257d87d67d1ce3298dd4ad7f8911"
+v2_commit = "24d15979cf470f90b312c2c5db42f41a80638e0b"
+license = "BSD-2-Clause-Patent"
+role = "Zero-Vulkan direct AIR->NIR->IR3->PM4 Metal driver for Adreno 750"
+
+[repos.sheng_ufs]
+url = "https://github.com/UniXNU/ShengUfs.git"
+commit = "8f7ea0f20edef952a62233275c2e1ac659f281e2"
+license = "BSD-2-Clause-Patent"
+role = "Native XNU UFS 4.0 host storage driver"
+
+[repos.arm_cpu]
+url = "https://github.com/UniXNU/ArmCpu.git"
+commit = "13a27d44b1693cfe9073af6ab6264f8a307eccf7"
+license = "BSD-2-Clause-Patent"
+role = "ARM64 CPU, GICv3 SPI-IPI, LPI dispatcher, and PSCI idle support"
+
+[repos.linux_reference]
+url = "https://github.com/SpendyYT/tb710fu-linux.git"
+commit = "4d04410798b538fbe4b50664e3a66d9500a2ed31"
+license = "GPL-2.0-only"
+role = "Read-only mainline Linux DTS/driver hardware truth reference for TB710FU"
+
+[references.architecture]
+onepluspad_2pro_macos = "https://github.com/yzddmr6/onepluspad-2pro-macos@7e6ee045c7da64aacc8f24fb7ec8e6a7ea2e34e0"
+oppo_pad_mini_macos = "https://github.com/GuangYiDing/OPPO-Pad-Mini-macOS-Release@5509463e2d26bd01992166775f7afb769d4cfa21"
+daliansky_hackintosh = "https://github.com/daliansky/Hackintosh@fa771eab3489b54d7aea343adbc2c202ed3effe4"
+xiaoxin_pro14_2021_hackintosh = "https://github.com/fujione/xiaoxin-pro14-2021-hackintosh@2f8aac9f9b9c9c9d8f10dec4293e8a24b345abb6"
+unixnu_caihong_sm8650 = "https://github.com/breezeczz/UniXNU-caihong@61f63c4f2547f3c8ce738542640aa856c62b3d65"

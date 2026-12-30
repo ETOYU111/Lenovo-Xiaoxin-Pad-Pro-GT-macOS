@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- SPDX-License-Identifier: BSD-2-Clause-Patent -->
+<!-- Lenovo Xiaoxin Pad Pro GT (TB710FU) 11.1" 3200x2000 (16:10) Native Retina HiDPI Override -->
+<!-- Install to: /Library/Displays/Contents/Resources/Overrides/DisplayVendorID-610/DisplayProductID-710f -->
+<plist version="1.0">
+<dict>
+	<key>DisplayProductID</key>
+	<integer>28943</integer>
+	<key>DisplayVendorID</key>
+	<integer>1552</integer>
+	<key>DisplayProductName</key>
+	<string>Xiaoxin Pad Pro GT 11.1 Retina</string>
+	<key>scale-resolutions</key>
+	<array>
+		<!-- 3200x2000 @1x native -->
+		<data>AAAMgAAAB9AAAAABACAAAA==</data>
+		<!-- 1920x1200 HiDPI (3840x2400 backing) -->
+		<data>AAAPAAAACWAAAAABACAAAA==</data>
+		<data>AAAHgAAABLAAAAABACAAAA==</data>
+		<!-- 1600x1000 HiDPI (3200x2000 1:1 native 2x Retina, recommended default) -->
+		<data>AAAMgAAAB9AAAAABACAAAA==</data>
+		<data>AAAGQAAAA+gAAAABACAAAA==</data>
+		<!-- 1440x900 HiDPI (2880x1800 backing) -->
+		<data>AAALQAAABwgAAAABACAAAA==</data>
+		<data>AAAFoAAAA4QAAAABACAAAA==</data>
+		<!-- 1280x800 HiDPI (2560x1600 backing, comfortable touch UI size) -->
+		<data>AAAKAAAABkAAAAABACAAAA==</data>
+		<data>AAAFAAAAAyAAAAABACAAAA==</data>
+		<!-- 1024x640 HiDPI (2048x1280 backing, large touch UI) -->
+		<data>AAAIAAAABQAAAAABACAAAA==</data>
+		<data>AAAEAAAAAoAAAAABACAAAA==</data>
+	</array>
+</dict>
+</plist>

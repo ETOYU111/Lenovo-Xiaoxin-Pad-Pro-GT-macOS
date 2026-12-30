@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+# SKU profile: Lenovo Xiaoxin Pad Pro GT (TB710FU) — 8 GiB LPDDR5X + 128 GiB UFS 4.0
+
+[sku]
+id = "8gb-128gb"
+ram_gib = 8
+storage_gib = 128
+default_cpu_layout = "x300"
+uefi_ram_gib = 8
+expected_usable_ram_gib = 7.142
+hardware_verified = false
+
+[memory]
+dram_base = 0x80000000
+dram_size = 0x980000000
+owned_memory_size = 0x180000000
+owned_memory_excluded_ranges = 64
+owned_memory_outside_ranges = 64
+extra_boot_args = []
+notes = "Same 8 GiB LPDDR5X memory map as 8gb-256gb; verify live /sys/firmware/fdt MPIDR layout before first boot."
+
+[storage]
+recommended_unixnu_gib = 64
+recommended_data_seed_gib = 42
+min_unixnu_gib = 52
+min_android_userdata_gib = 24
+notes = "128 GB UFS LUN0 has ~95–100 GiB userdata pool; dual-boot uses a compact 64 GiB macOS partition (20 GiB SHNGROOT + 42 GiB SHNGDATA + guard). Single-OS macOS can expand Data seed to ~72 GiB."

@@ -1,0 +1,66 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+name: 故障排查 / 兼容性反馈 (Bug Report)
+description: 上报联想小新 Pad Pro GT (TB710FU) macOS 27.3 构建、引导或驱动问题
+title: "[TB710FU] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        只填写必要的型号、阶段和错误类别。请人工复核摘要，禁止上传原始日志、设备树、图片、路径、账号、密码、设备标识或私有文件。安全问题不要在公开 Issue 报告。
+  - type: dropdown
+    id: sku
+    attributes:
+      label: 平板硬件规格 (RAM + 存储)
+      options:
+        - "8 GB + 256 GB (TB710FU)"
+        - "8 GB + 128 GB (TB710FU)"
+        - "12 GB + 256 GB (TB710FU)"
+        - "其他 / 改装扩容"
+    validations:
+      required: true
+  - type: dropdown
+    id: bl_mode
+    attributes:
+      label: Bootloader 状态与引导方案
+      options:
+        - "已解锁 BL + A/B 双槽 (boot_b UEFI)"
+        - "已解锁 BL + 单槽 ESP (boot_a MENU.EFI)"
+        - "锁 BL + AVB testkey / EDL 9008 单槽 ESP"
+        - "尚在研究 / 未刷机"
+    validations:
+      required: true
+  - type: input
+    id: zuxos_slot
+    attributes:
+      label: 原厂 ZUXOS / ZUI 版本与活动槽位
+      placeholder: "例如：ZUXOS 17.x / Slot _a / CPU MPIDR x300"
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: 问题发生在哪个阶段
+      options:
+        - "前置体检 / SKU 配置生成"
+        - "主机验证 / 本地源码编译"
+        - "UEFI 启动菜单 / DarwinBoot 交接（黑屏/重启）"
+        - "XNU 内核启动 / UFS APFS 挂载"
+        - "macOS 桌面显示 / Adreno 750 NativeMetal / 高刷"
+        - "触控屏 / Lenovo Pogo 键盘 / 蓝牙 / Wi-Fi / 音频 / 相机 / 电源"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤、预期现象与实际现象
+      placeholder: "请按顺序写清触发操作、预期结果和实际报错..."
+    validations:
+      required: true
+  - type: textarea
+    id: diag_output
+    attributes:
+      label: 可选：仅附人工检查过的 collect_logs.py 数字摘要（不要粘贴原始诊断）
+      render: text
+    validations:
+      required: false

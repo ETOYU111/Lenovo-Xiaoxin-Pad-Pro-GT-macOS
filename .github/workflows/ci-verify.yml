@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+name: CI Verify (Host Tests, Memory Proof & Hygiene)
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+
+      - name: Run full Python unittest suite
+        run: python3 -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Run repository compliance & hygiene audit
+        run: python3 scripts/check_repo_hygiene.py
+
+      - name: Run read-only preflight check (no device)
+        run: python3 scripts/check_prereqs.py --no-device
+
+      - name: Verify all SKU profile bundles & payload pre-flash gates
+        run: |
+          set -euo pipefail
+          python3 scripts/sku_profile.py generate --ram-gib 8  --storage-gib 256 --cpu-layout x300 --out out/ci-8g-256g
+          python3 scripts/sku_profile.py generate --ram-gib 8  --storage-gib 128 --cpu-layout x200 --out out/ci-8g-128g
+          python3 scripts/sku_profile.py generate --ram-gib 12 --storage-gib 256 --cpu-layout x500_disabled --als --out out/ci-12g-256g
+          python3 scripts/package_payload.py --ram-gib 12 --storage-gib 256 --cpu-layout x300 --page-size 4 --darwinboot-align 32
+          python3 scripts/package_payload.py --ram-gib 8  --storage-gib 256 --page-size 16 --darwinboot-align 32
+          python3 scripts/package_payload.py --ram-gib 12 --storage-gib 256 --page-size 16 --darwinboot-align 32 --als
+          python3 scripts/package_payload.py --ram-gib 8  --storage-gib 256 --page-size 4  --darwinboot-align 2 --cs-hash-cache on

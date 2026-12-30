@@ -1,0 +1,275 @@
+# SPDX-License-Identifier: BSD-2-Clause-Patent
+# Authoritative tb710fu-* kernel boot-arg registry (synced with limingerf/UniXNU-tb710fu).
+# Diagnostic flags (diagnostic = true) are strictly forbidden in release shipping boot-args.
+
+schema_version = 1
+
+[[bootarg]]
+name = "tb710fu-144hz"
+type = "u32"
+default = "1"
+layer = "L1"
+diagnostic = false
+driver = "GopDisplaySupport.cpp"
+description = "Enable 144 Hz HFP-DFPS display mode support"
+
+[[bootarg]]
+name = "tb710fu-als"
+type = "u32"
+default = "0"
+layer = "L1.5"
+diagnostic = false
+driver = "Tb710fuSensors,Tb710fuAdsp,Tb710fuInput"
+description = "Enable STK6B9X ambient light sensor and CoreBrightness auto-brightness"
+
+[[bootarg]]
+name = "tb710fu-backlight"
+type = "u32"
+default = "2"
+layer = "L1"
+diagnostic = false
+driver = "GopDisplaySupport.cpp,Tb710fuInput"
+description = "Dual SY7758 panel backlight control mode (2 = active board profile)"
+
+[[bootarg]]
+name = "tb710fu-bt-bdaddr"
+type = "string"
+default = ""
+layer = "L1.5"
+diagnostic = false
+driver = "Tb710fuBluetooth"
+description = "Override WCN7850 Bluetooth MAC address (XX:XX:XX:XX:XX:XX)"
+
+[[bootarg]]
+name = "tb710fu-bt-fw"
+type = "string"
+default = ""
+layer = "L1.5"
+diagnostic = false
+driver = "Tb710fuBluetooth"
+description = "Override WCN7850 Bluetooth firmware image selection"
+
+[[bootarg]]
+name = "tb710fu-bt-log"
+type = "u32"
+default = "0"
+layer = "L1.5"
+diagnostic = true
+driver = "Tb710fuBluetooth"
+description = "Verbose Bluetooth HCI/UART diagnostic logging (forbidden in release)"
+
+[[bootarg]]
+name = "tb710fu-bt-sleep"
+type = "u32"
+default = "1"
+layer = "L1.5"
+diagnostic = false
+driver = "Tb710fuBluetooth"
+description = "Enable QCA IBS Bluetooth UART low-power sleep protocol"
+
+[[bootarg]]
+name = "tb710fu-bt-speed"
+type = "u32"
+default = "3000000"
+layer = "L1.5"
+diagnostic = false
+driver = "Tb710fuBluetooth"
+description = "Bluetooth GENI UART baud rate override"
+
+[[bootarg]]
+name = "tb710fu-bwmon"
+type = "u32"
+default = "1"
+layer = "L1.5"
+diagnostic = false
+driver = "Tb710fuCpuFreq.cpp"
+description = "Enable SM8650 hardware BWMON-LLCC/DDR memlat bandwidth voting"
+
+[[bootarg]]
+name = "tb710fu-cam"
+type = "u32"
+default = "1"
+layer = "L1.5"
+diagnostic = false
+driver = "Tb710fuCamera"
+description = "Enable GC13A2/OV13B10 + Virtual UVC 1.1 camera service (0 disables)"
+
+[[bootarg]]
+name = "tb710fu-cdc"
+type = "u32"
+default = "1"
+layer = "L1"
+diagnostic = false
+driver = "Tb710fuUsbCdc"
+description = "Enable DWC3 USB CDC ACM serial console (COM5)"
+
+[[bootarg]]
+name = "tb710fu-cpufreq"
+type = "u32"
+default = "4"
+layer = "L1.5"
+diagnostic = false
+driver = "Tb710fuCpuFreq.cpp"
+description = "Dynamic 4-domain SM8650 EPSS + L3 CPUFreq governor mode (4 = full)"
+
+[[bootarg]]
+name = "tb710fu-cpufreq-cap"
+type = "u32"
+default = "0"
+layer = "L1.5"
+diagnostic = true
+driver = "Tb710fuCpuFreq.cpp"
+description = "Manual CPUFreq cap override in MHz for thermal experiments"
+
+[[bootarg]]
+name = "tb710fu-cpufreq-turbo"
+type = "u32"
+default = "0"
+layer = "L1.5"
+diagnostic = true
+driver = "Tb710fuCpuFreq.cpp"
+description = "Experimental opt-in for A720 turbo OPP rows on EPSS domains d1/d3"
+
+[[bootarg]]
+name = "tb710fu-gop"
+type = "u32"
+default = "1"
+layer = "L1"
+diagnostic = false
+driver = "GopDisplayStart.cpp"
+description = "Start TB710FU IOMobileFramebuffer GOP display adapter"
+
+[[bootarg]]
+name = "tb710fu-gop-settle"
+type = "u32"
+default = "2000"
+layer = "L1"
+diagnostic = false
+driver = "Tb710fuUsbCdc"
+description = "Minimum settle delay (ms) after CDC start before GOP display start"
+
+[[bootarg]]
+name = "tb710fu-gyro"
+type = "u32"
+default = "1"
+layer = "L1.5"
+diagnostic = false
+driver = "Tb710fuSensors"
+description = "Enable gyroscope/IMU sensor path for 4-way auto-rotation"
+
+[[bootarg]]
+name = "tb710fu-input-verbose"
+type = "u32"
+default = "0"
+layer = "L1"
+diagnostic = true
+driver = "Tb710fuInput"
+description = "Verbose touch/pogo input event logging (forbidden in release)"
+
+[[bootarg]]
+name = "tb710fu-iris33"
+type = "u32"
+default = "1"
+layer = "L1.5"
+diagnostic = false
+driver = "Tb710fuIris"
+description = "Enable SM8650 Iris33 hardware video decode/encode driver"
+
+[[bootarg]]
+name = "tb710fu-iris33-avd"
+type = "u32"
+default = "1"
+layer = "L1.5"
+diagnostic = false
+driver = "Tb710fuIris"
+description = "Enable native AppleAVD clear H.264/HEVC/HEIC decode bridge"
+
+[[bootarg]]
+name = "tb710fu-keys"
+type = "u32"
+default = "1"
+layer = "L1"
+diagnostic = false
+driver = "Tb710fuInput"
+description = "Enable side power/volume hardware keys"
+
+[[bootarg]]
+name = "tb710fu-llcc-cpuss"
+type = "u32"
+default = "1"
+layer = "L1.5"
+diagnostic = false
+driver = "Tb710fuCpuFreq.cpp"
+description = "Enable SM8650 LLCC CPUSS cache slice activation (SCID 1, 5120 KiB)"
+
+[[bootarg]]
+name = "tb710fu-otg"
+type = "u32"
+default = "1"
+layer = "L1.5"
+diagnostic = false
+driver = "Tb710fuOtg"
+description = "USB-C OTG host/device role switch mode (1 = UCSI auto)"
+
+[[bootarg]]
+name = "tb710fu-otg-usb3"
+type = "u32"
+default = "8"
+layer = "L1.5"
+diagnostic = false
+driver = "Tb710fuOtg"
+description = "USB 3.0 5 Gbps QMP PHY + xHCI mode (8 = SuperSpeed, 0 = USB2 fallback)"
+
+[[bootarg]]
+name = "tb710fu-perfctl"
+type = "u32"
+default = "1"
+layer = "L1.5"
+diagnostic = false
+driver = "Tb710fuCpuFreq.cpp"
+description = "Enable event-driven sched_perfcontrol (CLPC-lite) fast ramp hooks"
+
+[[bootarg]]
+name = "tb710fu-root-partition"
+type = "string"
+default = "unixnu"
+layer = "L1"
+diagnostic = false
+driver = "SourceStorage.cpp"
+description = "GPT partition label holding the macOS SHNGROOT + SHNGDATA container"
+
+[[bootarg]]
+name = "tb710fu-touch"
+type = "u32"
+default = "3"
+layer = "L1"
+diagnostic = false
+driver = "Tb710fuInput"
+description = "NT36532 SPI touch + Pogo keyboard/touchpad stage (3 = full active)"
+
+[[bootarg]]
+name = "tb710fu-touch-irq"
+type = "u32"
+default = "1"
+layer = "L1"
+diagnostic = false
+driver = "Tb710fuInput"
+description = "Enable interrupt-driven NT36532 touch sampling (0 = polling fallback)"
+
+[[bootarg]]
+name = "tb710fu-ucsi"
+type = "u32"
+default = "1"
+layer = "L1.5"
+diagnostic = false
+driver = "Tb710fuPower"
+description = "Enable Qualcomm PMIC GLINK UCSI Type-C connector state machine"
+
+[[bootarg]]
+name = "tb710fu-watchdog"
+type = "u32"
+default = "0"
+layer = "L1.5"
+diagnostic = true
+driver = "Tb710fuWatchdog.cpp"
+description = "Diagnostic watchdog override flag (forbidden in release)"
