@@ -14,7 +14,7 @@
 | 六核布局 | `x300`：`0x000 / 0x300 / 0x400 / 0x500 / 0x600 / 0x700`。不是所有 12 GB 机器都一样。 |
 | 槽位 | **本机 macOS 在 A，Android 在 B**。这和部分上游文档相反，不是安装建议。 |
 | 直接证据 | WindowServer 不再循环崩溃；Metal 客户端打开；直扫计数增长；机主确认桌面可操作。 |
-| 未覆盖 | 多次冷启动、长时间负载、待机唤醒、全套外设、其他 SKU、16 KiB 内核，以及更新后切回 Android 的实测。 |
+| 未覆盖 | 多次冷启动、长时间负载、待机唤醒、全套外设（含扬声器实际外放听感与内置麦克风录音闭环）、其他 SKU、16 KiB 内核，以及更新后切回 Android 的实测。 |
 
 下文是本次排障的顺序，不是通用刷写教程。不要复制他人的 GPT、身份字段、分区偏移、镜像或签名。没有目标设备的资料时，先停在离线阶段。
 
@@ -86,6 +86,38 @@ python3 scripts/adt_timebase.py local/corrected.adt --cpu-layout x300
 | 最终确认 | 未显示桌面 | 机主在屏幕上看见桌面并做了简单测试 |
 
 **不要把 `frames=0` 当作唯一失败判据。** 这次成功后它仍为零，而直扫翻转、锁存与回收数都在增长。144 Hz 是面板刷新，不是应用 FPS。串口计数不能替代人眼确认桌面和交互。
+
+## 6. 后续追加实测：音频检测不到设备的定位与硬件初始化
+
+进入桌面后，本机曾出现 macOS「系统设置 → 声音」里检测不到音频输入/输出设备的问题。按串口日志逐层排查，定位到两个独立原因：
+
+1. **缺少原厂 AW88461 功放校准文件（ACF）**：尽管 ADSP（`stage=13`）、I2C 功放总线与 `Tb710fuAudio.driver` 均已在位，但初次打包的 `kernel.macho.gpuaddon` 与 macOS Data 卷中都没有 3,504 B 的原厂校准文件，内核音频驱动停在 `stage=0/4` 并报错 `acf: unavailable on Data and in the boot addon (error 2)`。
+2. **CoreAudio HAL 插件未落位到系统插件目录**：驱动包虽已由 `gpuaddon` 释放到 `/private/var/ngpu/audio/Tb710fuAudio.driver`（其 CDHash 已包含在当前 TrustCache 中），但当前运行态 `/Library/Audio/Plug-Ins/HAL/` 目录里尚无该 `.driver`，导致 `coreaudiod` 未加载插件。
+
+### 实机内核与硬件验证对照
+
+在本机只读提取原厂 `super/vendor_b/firmware/aw882xx_acf.bin`（3,504 B，小端魔数 `0x0A15F908`，`project=P805`，8 条记录）并追加到 `kernel.macho.gpuaddon` 的 `EFI/UniXNU/firmware/Adsp/aw88461_tb710fu.bin`（也可直接放入 Data 卷 `/private/var/firmware/awinic/aw88461_tb710fu.bin` 而无需重刷）后，同机串口实测变化如下：
+
+| 指标 | 追加 ACF 前 | 追加 ACF 后（同机 COM9 实测） |
+| --- | --- | --- |
+| ADSP 状态 | `stage=13` | `stage=13`，`adsp_apps sent=24 rx_done=24` |
+| `TB710FU audio` 阶段 | `stage=0/4`（`acf: unavailable ... error 2`） | **`stage=4/4 err=0`**（`graph armed`，`4ch@48000/32bit TDM`） |
+| 4× AW88461 功放（`0x34..0x37`） | `amps=0/0` | **`amps=4/4`**，各写入 75 组寄存器且 `10/10` 回读通过 |
+| IOKit 音频服务 | 未注册 | `Tb710fuAudioDevice` 已注册 |
+| WCD9395 麦克风硬件初始化 | 未执行 | `mic hw init rc=0 stage=7`（`clocks=0x7 hw=1`） |
+| `Tb710fuAudio.driver` 插件 | 位于 `/private/var/ngpu/audio/` | 已释放且 CDHash 在 TrustCache 内 |
+
+### 用户空间激活命令与阶段边界
+
+在平板 macOS 终端将已释放的 HAL 插件复制到 CoreAudio 插件目录并重启 `coreaudiod`（无需重启系统，持久保留在 Data 卷）：
+
+```bash
+sudo cp -R /private/var/ngpu/audio/Tb710fuAudio.driver /Library/Audio/Plug-Ins/HAL/ && sudo chown -R root:wheel /Library/Audio/Plug-Ins/HAL/Tb710fuAudio.driver && sudo killall coreaudiod
+```
+
+- 按上游防爆音设计，驱动首次拉起默认音量为 **0% 且静音**，需在声音设置中手动取消静音并调高音量。
+- 内置麦克风虽已通过底层硬件初始化，但默认 `audio-capture=0` 且上游原生 macOS 模拟麦克风录音路由尚未闭环，日常录音建议改用蓝牙耳机或 USB-C 声卡。
+- **阶段诚实说明**：上述串口证据仅证实截至内核 `stage=4/4`、四功放寄存器回读、`Tb710fuAudioDevice` 注册及插件签名在位；macOS 用户空间实际外放听感与麦克风录音尚未纳入本次串口日志验收范围。
 
 ## 致谢
 

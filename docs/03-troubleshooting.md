@@ -19,6 +19,7 @@
 | 8. 显示模式与 `WindowServer` | `WindowServer` 在 `update_framebuffer_locked` 中 `SIGABRT`；`first mode call 1 ... status=e00002bc`；120 Hz 屏被内核报 150 Hz | ADT 六核 `timebase-frequency` 误填了 `24000000`（应为硬件 `19200000`），导致 XNU 跳过 5/4 缩放 | 用主机时钟核对真实 VBlank 频率，并对独立 ADT 运行 `adt_timebase.py` 校验与生成修正副本；保持 `timebase-hz=24000000 timebase-user=1` 不变。详见[实机复盘](07-desktop-bringup.md) |
 | 9. `WindowServer` 崩溃（代码签名） | `WindowServer` 报 `SIGBUS` 且日志出现 `EAUTH error 94` | 4 KiB XNU 下误注入 `text-fixup0=` 修改 `dyld_shared_cache`，触发 16 KiB APFS 压缩块签名校验失败 | 立即从 `boot-args` 中彻底移除 `text-fixup0=`，确认 ADT `/product` 已设 `sRGB` |
 | 10. 桌面显示判据误判 | 串口看到 `frames=0`，误以为没有渲染 | 直扫（direct scanout）模式下软件帧计数可保持为 0 | 同步观察 `flips`、`direct`、`retires`、`metal opens` 与屏幕实际画面，不要仅凭 `frames=0` 判失败 |
+| 11. 音频输入/输出设备为空 | macOS「系统设置 → 声音」无任何设备；日志报 `TB710FU audio: stage=0/4 ... acf: unavailable on Data and in the boot addon (error 2)`，或虽达 `stage=4/4` 但仍无 CoreAudio 设备 | ① 缺少本机原厂 3,504 B AW88461 校准固件 `aw88461_tb710fu.bin`（`vendor/firmware/aw882xx_acf.bin`）；② `/private/var/ngpu/audio/Tb710fuAudio.driver` 未挂载或复制到 `/Library/Audio/Plug-Ins/HAL/`；③ 内置麦克风默认 `audio-capture=0` 且 WCD9395 上游录音路由尚未闭环 | ① 从本机原厂 Android 提取 3,504 B 校准文件放到 `/private/var/firmware/awinic/aw88461_tb710fu.bin`（`644`）重启，或打包进 `gpuaddon` 的 `EFI/UniXNU/firmware/Adsp/aw88461_tb710fu.bin`；② 在 macOS 终端复制 `Tb710fuAudio.driver` 到 `/Library/Audio/Plug-Ins/HAL/`、改属主 `root:wheel` 并 `sudo killall coreaudiod`；③ 首次默认 0% 静音需手动取消静音；录音优先用蓝牙或 USB-C 声卡。详见[完整刷机流程阶段 7](02-install-guide.md)与[实机复盘第 6 节](07-desktop-bringup.md) |
 
 ## 硬件与驱动红线（排障时切勿触碰）
 

@@ -173,7 +173,7 @@ python3 scripts/sku_profile.py generate \
 
 | 产物 | 来源与用途 | 关键核对点 |
 | --- | --- | --- |
-| 本机专有固件 | 从自己平板的原厂分区提取 | 运行 `extract_vendor_fw.py from-adb` 或 `from-dir`，再跑 `extract_vendor_fw.py verify` 对照 `pins/firmware.lock.toml` |
+| 本机专有固件 | 从自己平板的原厂分区提取 | 运行 `extract_vendor_fw.py from-adb` 或 `from-dir`，再跑 `extract_vendor_fw.py verify` 对照 `pins/firmware.lock.toml`；若需内置四扬声器音频，还需保留 3,504 B 原厂功放校准文件 `aw88461_tb710fu.bin`（原厂路径通常为 `/vendor/firmware/aw882xx_acf.bin`，魔数 `0x0A15F908`） |
 | `SILICIUM_UEFI.fd` | `unixnu-tb710uefi`（按 8 GB 或 12 GB 选择） | 16 KiB XNU 必须配合 32 MiB 对齐的 DarwinBoot；4 KiB XNU 可兼容 2 MiB 或 32 MiB |
 | 预链接 `kernel.macho` + `.adt` + `.trustcache` + `.vroot` | `UniXNU` + `UniXNU-tb710fu` 配合机主合法取得的 macOS 27.3（26C5035r）输入 | 必须是预链接 `MH_FILESET`；设备身份种子只在本地私有生成，不入公开日志 |
 | `kernel.macho.gpuaddon` | `NativeMetal` + `Adreno740` + 本机固件 | 确认对应当前目标版本，不混用旧驱动 |
@@ -310,15 +310,22 @@ python3 scripts/usb_console.py --port <实际串口> --cmd gpu
 | GPU 与 Metal | `stage=9/9`、`metal opens > 0`、故障计数为 0 | 确认 WindowServer 已接入原生 Metal 渲染 |
 | **最终桌面验收** | **屏幕肉眼可见桌面，触控或键鼠可正常打开应用** | 串口指标不能替代人眼与实机交互确认 |
 
-### 3. 进入桌面后的必做收尾
+### 3. 进入桌面后的必做收尾与音频激活
 
 1. **立即修改默认账户密码**：若初始化种子使用了默认临时密码，进入系统后第一时间更改为独立强密码，并检查自动登录与远程登录设置。
-2. **本机只读体检**：在平板 macOS 终端中运行：
+2. **启用四扬声器音频与 CoreAudio HAL 插件**（若「系统设置 → 声音」里未显示输出设备）：
+   - **第一步：确认功放校准固件在位**。内核驱动 `Tb710fuAudio` 需要本机原厂 3,504 B 的 AW88461 校准文件（从原厂 Android 的 `/vendor/firmware/aw882xx_acf.bin` 或 `super/vendor` 提取，魔数 `0x0A15F908`）。既可以在打包阶段放进 `kernel.macho.gpuaddon`（路径 `EFI/UniXNU/firmware/Adsp/aw88461_tb710fu.bin`），也可以**无需重刷**，直接在 macOS 持久化 Data 卷复制到 `/private/var/firmware/awinic/aw88461_tb710fu.bin`（权限 `644`）后重启一次。内核就绪时串口会出现 `TB710FU audio: stage=4/4 amps=4/4 err=0`。
+   - **第二步：安装 CoreAudio HAL 插件**。即使内核已达 `stage=4/4` 且 `Tb710fuAudio.driver` 已随 boot addon 释放到 `/private/var/ngpu/audio/`（CDHash 已在 TrustCache 中），若当前内核未自动将其挂载到 `/Library/Audio/Plug-Ins/HAL/`，声音设置仍会为空。可在平板 macOS 终端执行以下命令（**无需重启，写入 Data 卷后持久生效**）：
+     ```bash
+     sudo cp -R /private/var/ngpu/audio/Tb710fuAudio.driver /Library/Audio/Plug-Ins/HAL/ && sudo chown -R root:wheel /Library/Audio/Plug-Ins/HAL/Tb710fuAudio.driver && sudo killall coreaudiod
+     ```
+   - **首次防爆音与麦克风说明**：按上游防爆音策略，扬声器首次拉起默认音量为 **0% 且静音**，请在「系统设置 → 声音」中手动取消静音并调高音量再测试。内置麦克风方面，实测 WCD9395 硬件初始化可完成（`mic hw init rc=0 stage=7`），但默认 `audio-capture=0` 且上游原生 macOS 模拟麦克风路由尚未完全闭环；如需稳定录音，建议使用蓝牙耳机或 USB-C 外接声卡/麦克风。
+3. **本机只读体检**：在平板 macOS 终端中运行：
    ```bash
    bash userland/tb710fu-doctor.sh
    ```
    该脚本仅用于本机排障查看，**不要直接把原始输出公开粘贴到网上**。
-3. **如需公开求助或提 Issue**：使用白名单摘要工具提取允许的数值字段，并在发送前逐行人工复核：
+4. **如需公开求助或提 Issue**：使用白名单摘要工具提取允许的数值字段，并在发送前逐行人工复核：
    ```bash
    python3 scripts/collect_logs.py --sku 12gb-256gb --log local/boot.log
    ```

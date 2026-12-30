@@ -1,6 +1,11 @@
 <!-- SPDX-License-Identifier: BSD-2-Clause-Patent -->
 # 更新记录
 
+## 音频固件与 CoreAudio HAL 排障记录 · 2026-12-30
+
+- 在 [完整刷机流程](docs/02-install-guide.md)、[常见故障排查手册](docs/03-troubleshooting.md)、[实机复盘](docs/07-desktop-bringup.md) 与 [AI 提示词](AI-PROMPT.md) 中补充 macOS 检测不到音频设备的完整定位与处理方法：原厂 3,504 B AW88461 校准固件（`aw88461_tb710fu.bin` / `aw882xx_acf.bin`）使 `TB710FU audio` 从 `stage=0/4` 推进到 `stage=4/4`（四颗功放 `amps=4/4`、`Tb710fuAudioDevice` 注册、WCD9395 `mic hw init rc=0 stage=7`），以及将 `/private/var/ngpu/audio/Tb710fuAudio.driver` 复制到 `/Library/Audio/Plug-Ins/HAL/` 并重启 `coreaudiod` 的用户空间激活步骤、防爆音默认静音提示与内置麦克风当前边界。
+- 更新 [tb710fu-doctor.sh](userland/tb710fu-doctor.sh)：增加 `Tb710fuAudioDevice` IOKit 服务、`/Library/Audio/Plug-Ins/HAL/Tb710fuAudio.driver` 安装状态与 Data 卷 `aw88461_tb710fu.bin` 存在性检查。
+
 ## 完整刷机流程与备份门禁更新 · 2026-12-30
 
 - 新增 [完整刷机流程](docs/02-install-guide.md) 与 [常见故障排查手册](docs/03-troubleshooting.md)，明确区分首次全新安装与增量更新、解锁 BL 与锁定 BL 路径，串联从环境准备、只读备份、硬件拓扑核实、19.2 MHz ADT 校验、离线门禁、分路径刷写到桌面验收和回滚的全流程。

@@ -48,7 +48,7 @@ python3 scripts/adt_timebase.py local/kernel.macho.adt
 
 | 目标 | 入口 |
 | --- | --- |
-| 从原厂 Android 到 macOS 桌面的完整流程 | [完整刷机流程](docs/02-install-guide.md) · [常见故障排查](docs/03-troubleshooting.md) · [实机复盘](docs/07-desktop-bringup.md) |
+| 从原厂 Android 到 macOS 桌面的完整流程 | [完整刷机流程](docs/02-install-guide.md)（含音频激活） · [常见故障排查](docs/03-troubleshooting.md) · [实机复盘](docs/07-desktop-bringup.md) |
 | 查看硬件与板级配置 | [硬件说明](docs/01-hardware.md) · [配置](boards/tb710fu/board.toml) · [上游版本](pins/upstream.lock.toml) |
 | 了解离线准备与 AI 辅助诊断 | [AI 诊断流程](docs/AGENT-INSTALL.md) · [AI 专用提示词](AI-PROMPT.md) |
 | 只读备份、GPT 与容量门禁检查 | [backup_android.py](scripts/backup_android.py) · [backup_partitions.py](scripts/backup_partitions.py) · [install_check.py](scripts/install_check.py) · [device_guard.py](scripts/device_guard.py) |

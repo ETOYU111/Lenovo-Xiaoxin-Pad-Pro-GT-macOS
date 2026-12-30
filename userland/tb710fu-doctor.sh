@@ -89,6 +89,19 @@ else
   warn "Wi-Fi 接口 en0 当前未连接"
 fi
 system_profiler SPAudioDataType 2>/dev/null | grep -E "TB710FU|Default Output|Default Input|Sample Rate|Output Channels" | head -12 || true
+check_ioreg "Tb710fuAudioDevice" "AW88461 四扬声器音频服务"
+if [[ -d "/Library/Audio/Plug-Ins/HAL/Tb710fuAudio.driver" ]]; then
+  ok "CoreAudio HAL 插件已安装: /Library/Audio/Plug-Ins/HAL/Tb710fuAudio.driver"
+elif [[ -d "/private/var/ngpu/audio/Tb710fuAudio.driver" ]]; then
+  warn "检测到 /private/var/ngpu/audio/Tb710fuAudio.driver 尚未复制到 /Library/Audio/Plug-Ins/HAL/（复制后执行 sudo killall coreaudiod 即可激活）"
+else
+  warn "未检测到 Tb710fuAudio.driver（请确认 gpuaddon 已打包音频 HAL 插件）"
+fi
+if [[ -f "/private/var/firmware/awinic/aw88461_tb710fu.bin" ]]; then
+  ok "Data 卷已存在 AW88461 功放校准文件 (/private/var/firmware/awinic/aw88461_tb710fu.bin)"
+else
+  echo "  [INFO] Data 卷未放置独立 aw88461_tb710fu.bin（若已打包进 gpuaddon 且 Tb710fuAudioDevice 在线则无需重复放置）"
+fi
 
 sep "6. UFS 4.0 存储、内存压力与关键守护进程"
 df -h / /System/Volumes/Data 2>/dev/null | awk 'NR > 1 {print "Disk usage: " $5}' || true
